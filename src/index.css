@@ -1,0 +1,68 @@
+
+/* GLOBAL RESET */
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html {
+  width: 100%;
+  max-width: 100%;
+
+  scroll-behavior: smooth;
+  scroll-padding-top: 95px;
+
+  overflow-x: hidden;
+}
+
+body {
+  width: 100%;
+  min-width: 320px;
+  max-width: 100%;
+  min-height: 100vh;
+
+  padding-top: 85px;
+  overflow-x: hidden;
+
+  font-family: Arial, sans-serif;
+  color: #38291F;
+  background: #F8F5EF;
+}
+
+#root {
+  width: 100%;
+  max-width: 100%;
+  min-height: 100vh;
+}
+
+img,
+video {
+  display: block;
+  max-width: 100%;
+}
+
+button,
+input,
+textarea {
+  font: inherit;
+}
+
+a,
+button {
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* MOBILE GLOBAL SETTINGS */
+
+@media (max-width: 600px) {
+
+  body {
+    padding-top: 75px;
+  }
+
+  html {
+    scroll-padding-top: 85px;
+  }
+}
