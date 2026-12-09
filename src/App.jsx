@@ -30,7 +30,8 @@ import {
 } from "react-icons/fi";
 import { FaWhatsapp } from "react-icons/fa";
 import "./App.css";
-
+const imagePath = (file) =>
+  `${import.meta.env.BASE_URL}images/${file}`;
 // COUNTING ANIMATION
 function CountUp({ target }) {
   const [count, setCount] = useState(0);
@@ -167,62 +168,62 @@ const projects = [
   {
     title: "Modular Kitchen",
     category: "Kitchen Design",
-    image: "/images/modular-kitchen.webp",
+    image: "modular-kitchen.webp",
   },
   {
     title: "False Ceiling",
     category: "Ceiling Design",
-    image: "/images/false-ceiling.webp",
+    image: "false-ceiling.webp",
   },
   {
     title: "Luxury Bathroom",
     category: "Bathroom Design",
-    image: "/images/luxury-bathroom.webp",
+    image: "luxury-bathroom.webp",
   },
   {
     title: "Custom Wardrobe",
     category: "Storage Design",
-    image: "/images/wardrobe.webp",
+    image: "wardrobe.webp",
   },
   {
     title: "Home Interior",
     category: "Residential Interior",
-    image: "/images/home-interior.webp",
+    image: "home-interior.webp",
   },
   {
     title: "Living Room",
     category: "Living Space",
-    image: "/images/living-room.webp",
+    image: "living-room.webp",
   },
   {
     title: "Designer TV Unit",
     category: "TV Unit Design",
-    image: "/images/tv-unit.webp",
+    image: "tv-unit.webp",
   },
   {
     title: "Pooja Room",
     category: "Pooja Room Design",
-    image: "/images/pooja-room.webp",
+    image: "pooja-room.webp",
   },
   {
     title: "Bedroom Interior",
     category: "Bedroom Design",
-    image: "/images/bedroom.webp",
+    image: "bedroom.webp",
   },
   {
     title: "Wall Decor",
     category: "Wall Design",
-    image: "/images/wall-decor.webp",
+    image: "wall-decor.webp",
   },
   {
     title: "Staircase Interior",
     category: "Staircase Design",
-    image: "/images/staircase.webp",
+    image: "staircase.webp",
   },
   {
     title: "Balcony Interior",
     category: "Balcony Design",
-    image: "/images/balcony.webp",
+    image: "balcony.webp",
   },
 ];
 
@@ -370,7 +371,7 @@ I would like to discuss my interior design requirements.`;
       {/* NAVBAR */}
       <header className="navbar">
         <a href="#home" className="navbar-logo" onClick={closeMenu}>
-          <img src="/images/birendra-logo.webp" alt="Birendra Interior" />
+          <img src={imagePath("birendra-logo.webp")} alt="Birendra Interior" />
         </a>
 
         <button
@@ -432,7 +433,7 @@ I would like to discuss my interior design requirements.`;
           loop
           playsInline
         >
-          <source src="/images/interior-bg.mp4" type="video/mp4" />
+         <source src={imagePath("interior-bg.mp4")} type="video/mp4" />
         </video>
 
         <div className="hero-overlay"></div>
@@ -466,11 +467,11 @@ I would like to discuss my interior design requirements.`;
       {/* ABOUT */}
       <section className="about-section section-padding" id="about">
         <div className="about-image reveal">
-          <img
-            src="/images/about-interior.webp"
-            alt="Modern interior design"
-            loading="lazy"
-          />
+        <img
+         src={imagePath("about-interior.webp")}
+         alt="Modern interior design"
+         loading="lazy"
+         />
           <div className="about-image-caption">
             <span>DESIGN WITH PURPOSE</span>
           </div>
@@ -596,7 +597,7 @@ I would like to discuss my interior design requirements.`;
             >
               <div className="project-image">
                 <img
-                  src={project.image}
+                  src={imagePath(project.image)}
                   alt={project.title}
                   loading="lazy"
                 />
@@ -937,9 +938,8 @@ I would like to discuss my interior design requirements.`;
         <div className="footer-main">
           <div className="footer-brand">
             <a href="#home">
-              <img
-                src="/images/birendra-logo.webp"
-                alt="Birendra Interior"
+              <img src={imagePath("birendra-logo.webp")} 
+              alt="Birendra Interior"
               />
             </a>
             <p>
