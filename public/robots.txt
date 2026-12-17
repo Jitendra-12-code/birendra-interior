@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://jitendra-12-code.github.io/birendra-interior/sitemap.xml
