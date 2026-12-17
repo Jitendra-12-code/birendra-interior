@@ -27,11 +27,43 @@ import {
   FiMail,
   FiCheckCircle,
   FiArrowUp,
+  FiChevronLeft,
+  FiChevronRight,
 } from "react-icons/fi";
-import { FaWhatsapp } from "react-icons/fa";
+import { FaWhatsapp, FaInstagram } from "react-icons/fa";
 import "./App.css";
+
+const API_URL = "http://localhost:5000/api";
+
+const serviceIconMap = {
+  home: <FiHome />,
+  grid: <FiGrid />,
+  layers: <FiLayers />,
+  droplet: <FiDroplet />,
+  box: <FiBox />,
+  monitor: <FiMonitor />,
+  tv: <FiTv />,
+  sun: <FiSun />,
+  image: <FiImage />,
+  wind: <FiWind />,
+  heart: <FiHeart />,
+  shield: <FiShield />,
+  eye: <FiEye />,
+  compass: <FiCompass />,
+  users: <FiUsers />,
+  clock: <FiClock />,
+};
+
 const imagePath = (file) =>
   `${import.meta.env.BASE_URL}images/${file}`;
+
+// Normalize project titles so matching is consistent
+const normalizeTitle = (title) =>
+  String(title || "")
+    .trim()
+    .toLowerCase()
+    .replace(/\s+/g, " ");
+
 // COUNTING ANIMATION
 function CountUp({ target }) {
   const [count, setCount] = useState(0);
@@ -87,84 +119,8 @@ function CountUp({ target }) {
   return <span ref={numberRef}>{count}</span>;
 }
 
-// SERVICES
-const services = [
-  {
-    icon: <FiGrid />,
-    title: "Modular Kitchen Design",
-    description:
-      "Beautiful and functional kitchen spaces designed around your lifestyle, storage needs and daily comfort.",
-  },
-  {
-    icon: <FiLayers />,
-    title: "False Ceiling Design",
-    description:
-      "Modern ceiling designs with elegant details and lighting to transform the look of your interiors.",
-  },
-  {
-    icon: <FiDroplet />,
-    title: "Luxury Bathroom Design",
-    description:
-      "Stylish bathroom interiors combining premium finishes, practical layouts and everyday comfort.",
-  },
-  {
-    icon: <FiBox />,
-    title: "Custom Wardrobe Design",
-    description:
-      "Smart wardrobe solutions with organised storage, attractive finishes and customised layouts.",
-  },
-  {
-    icon: <FiHome />,
-    title: "Complete Home Interiors",
-    description:
-      "Thoughtfully planned home interiors that bring together comfort, functionality and modern style.",
-  },
-  {
-    icon: <FiMonitor />,
-    title: "Living Room Interiors",
-    description:
-      "Welcoming living spaces designed with balanced layouts, beautiful finishes and thoughtful details.",
-  },
-  {
-    icon: <FiTv />,
-    title: "Designer TV Unit",
-    description:
-      "Contemporary TV units that combine attractive design with practical storage solutions.",
-  },
-  {
-    icon: <FiSun />,
-    title: "Pooja Room Design",
-    description:
-      "Peaceful and elegant pooja spaces designed with thoughtful details and beautiful finishes.",
-  },
-  {
-    icon: <FiHeart />,
-    title: "Bedroom Interior Design",
-    description:
-      "Comfortable bedroom spaces with coordinated colours, smart storage and relaxing interiors.",
-  },
-  {
-    icon: <FiImage />,
-    title: "Wall Decor & Panelling",
-    description:
-      "Creative wall treatments and decorative panelling that add character to your home.",
-  },
-  {
-    icon: <FiTrendingUp />,
-    title: "Staircase Interior Design",
-    description:
-      "Beautiful staircase designs that make an architectural feature of your interior space.",
-  },
-  {
-    icon: <FiWind />,
-    title: "Balcony Interior Design",
-    description:
-      "Make the most of your balcony with inviting layouts and practical design details.",
-  },
-];
-
-// PROJECTS
-const projects = [
+// ORIGINAL PROJECTS
+const legacyProjects = [
   {
     title: "Modular Kitchen",
     category: "Kitchen Design",
@@ -279,16 +235,230 @@ const reasons = [
   },
 ];
 
+// GET PROJECT IMAGES FROM DATABASE
+const getDatabaseImages = (project) => {
+  if (Array.isArray(project.images) && project.images.length > 0) {
+    return [...project.images]
+      .sort((a, b) => (a.order || 0) - (b.order || 0))
+      .map((image, index) => ({
+        url: image.url,
+        id: image._id || image.publicId || `${project._id}-${index}`,
+      }))
+      .filter((image) => image.url);
+  }
+
+  if (project.image) {
+    return [
+      {
+        url: project.image,
+        id: `${project._id}-main`,
+      },
+    ];
+  }
+
+  return [];
+};
+
+// COMBINE ORIGINAL PROJECTS WITH DATABASE PROJECTS
+const combineProjects = (databaseProjects) => {
+  const matchedDatabaseIds = new Set();
+
+  const originalProjects = legacyProjects.map((legacyProject) => {
+    const matchingProject = databaseProjects.find(
+      (databaseProject) =>
+        normalizeTitle(databaseProject.title) ===
+        normalizeTitle(legacyProject.title)
+    );
+
+    const originalImage = {
+      url: imagePath(legacyProject.image),
+      id: `original-${legacyProject.title}`,
+    };
+
+    if (!matchingProject) {
+      return {
+        ...legacyProject,
+        galleryImages: [originalImage],
+      };
+    }
+
+    matchedDatabaseIds.add(String(matchingProject._id));
+
+    const uploadedImages = getDatabaseImages(matchingProject);
+
+    return {
+      ...legacyProject,
+      databaseId: matchingProject._id,
+      description: matchingProject.description || "",
+      galleryImages: [
+        originalImage,
+        ...uploadedImages.filter(
+          (uploadedImage) => uploadedImage.url !== originalImage.url
+        ),
+      ],
+    };
+  });
+
+  // Add completely new database projects separately
+  const newProjects = databaseProjects
+    .filter(
+      (databaseProject) =>
+        !matchedDatabaseIds.has(String(databaseProject._id)) &&
+        !legacyProjects.some(
+          (legacyProject) =>
+            normalizeTitle(legacyProject.title) ===
+            normalizeTitle(databaseProject.title)
+        )
+    )
+    .map((databaseProject) => ({
+      title: databaseProject.title,
+      category: databaseProject.category || "Interior Design",
+      description: databaseProject.description || "",
+      databaseId: databaseProject._id,
+      galleryImages: getDatabaseImages(databaseProject),
+    }))
+    .filter((project) => project.galleryImages.length > 0);
+
+  return [...originalProjects, ...newProjects];
+};
+
 function App() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [discoverOpen, setDiscoverOpen] = useState(false);
   const [formStatus, setFormStatus] = useState("");
+  const [selectedService, setSelectedService] = useState("");
+  const [databaseServices, setDatabaseServices] = useState([]);
+  const [enquiryMessage, setEnquiryMessage] = useState("");
+
+  // DATABASE PROJECTS
+  const [databaseProjects, setDatabaseProjects] = useState([]);
+
+  // PROJECT IMAGE SLIDER STATES
+  const [projectImageIndexes, setProjectImageIndexes] = useState({});
+  const [pausedProjectSliders, setPausedProjectSliders] = useState({});
 
   const discoverRef = useRef(null);
 
   const closeMenu = () => {
     setMenuOpen(false);
     setDiscoverOpen(false);
+  };
+
+  // FETCH PROJECTS FROM BACKEND
+  useEffect(() => {
+    const controller = new AbortController();
+
+    const fetchProjects = async () => {
+      try {
+        const response = await fetch(`${API_URL}/projects`, {
+          signal: controller.signal,
+        });
+
+        if (!response.ok) {
+          throw new Error("Unable to load projects");
+        }
+
+        const data = await response.json();
+
+        setDatabaseProjects(
+          Array.isArray(data.projects) ? data.projects : []
+        );
+      } catch (error) {
+        if (error.name !== "AbortError") {
+          console.error("Project loading error:", error);
+        }
+      }
+    };
+
+    fetchProjects();
+
+    return () => controller.abort();
+  }, []);
+
+  // FETCH SERVICES FROM DATABASE
+  useEffect(() => {
+    const controller = new AbortController();
+
+    const fetchServices = async () => {
+      try {
+        const response = await fetch(`${API_URL}/services`, {
+          signal: controller.signal,
+        });
+
+        if (!response.ok) {
+          throw new Error("Unable to load services");
+        }
+
+        const data = await response.json();
+
+        setDatabaseServices(
+          Array.isArray(data.services) ? data.services : []
+        );
+      } catch (error) {
+        if (error.name !== "AbortError") {
+          console.error("Service loading error:", error);
+        }
+      }
+    };
+
+    fetchServices();
+
+    return () => controller.abort();
+  }, []);
+
+  // DISPLAY SERVICES FROM DATABASE ONLY
+  const displayedServices = databaseServices.map((service) => ({
+    ...service,
+    icon: serviceIconMap[service.icon] || <FiHome />,
+  }));
+
+  // COMBINE ORIGINAL AND DATABASE PROJECTS
+  const displayedProjects = combineProjects(databaseProjects);
+
+  // AUTOMATIC PROJECT IMAGE SLIDER
+  useEffect(() => {
+    const sliderInterval = setInterval(() => {
+      const projects = combineProjects(databaseProjects);
+
+      setProjectImageIndexes((previousIndexes) => {
+        const updatedIndexes = { ...previousIndexes };
+        let changed = false;
+
+        projects.forEach((project) => {
+          const projectKey = String(
+            project.databaseId || normalizeTitle(project.title)
+          );
+
+          const totalImages = project.galleryImages.length;
+
+          if (totalImages > 1 && !pausedProjectSliders[projectKey]) {
+            const currentIndex = previousIndexes[projectKey] || 0;
+
+            updatedIndexes[projectKey] =
+              (currentIndex + 1) % totalImages;
+
+            changed = true;
+          }
+        });
+
+        return changed ? updatedIndexes : previousIndexes;
+      });
+    }, 4500);
+
+    return () => clearInterval(sliderInterval);
+  }, [databaseProjects, pausedProjectSliders]);
+
+  // MANUAL PREVIOUS / NEXT IMAGE
+  const changeProjectImage = (projectKey, totalImages, direction) => {
+    setProjectImageIndexes((previousIndexes) => {
+      const currentIndex = previousIndexes[projectKey] || 0;
+
+      return {
+        ...previousIndexes,
+        [projectKey]:
+          (currentIndex + direction + totalImages) % totalImages,
+      };
+    });
   };
 
   // CLOSE DISCOVER WHEN CLICKING OUTSIDE
@@ -318,60 +488,84 @@ function App() {
     };
   }, []);
 
-  const handleSubmit = (event) => {
+  // CONTACT FORM SUBMISSION
+  const handleSubmit = async (event) => {
     event.preventDefault();
 
-    const formData = new FormData(event.currentTarget);
-    const name = formData.get("name");
-    const phone = formData.get("phone");
-    const email = formData.get("email");
-    const message = formData.get("message");
+    const form = event.currentTarget;
+    const formData = new FormData(form);
 
-    const whatsappMessage = `Hello Birendra Interior!
+    const enquiryData = {
+      name: formData.get("name"),
+      phone: formData.get("phone"),
+      email: formData.get("email"),
+      message: formData.get("message"),
+    };
 
-Name: ${name}
-Phone: ${phone}
-Email: ${email}
-Project Details: ${message}
+    setFormStatus("Sending your enquiry...");
 
-I would like to discuss my interior design requirements.`;
+    try {
+      const response = await fetch(`${API_URL}/enquiries`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(enquiryData),
+      });
 
-    const whatsappURL = `https://wa.me/917873133497?text=${encodeURIComponent(
-      whatsappMessage
-    )}`;
+      const result = await response.json();
 
-    window.open(whatsappURL, "_blank", "noopener,noreferrer");
+      if (!response.ok) {
+        throw new Error(result.message || "Failed to submit enquiry");
+      }
 
-    setFormStatus(
-      "Your enquiry is ready. Please press Send in WhatsApp to complete it."
-    );
+      setFormStatus(
+        "Enquiry submitted successfully! We will contact you soon."
+      );
 
-    event.currentTarget.reset();
-  };
-
-  const [selectedService, setSelectedService] = useState("");
-
-  const handleServiceEnquiry = () => {
-    if (!selectedService) {
-      alert("Please select an interior service.");
-      return;
+      form.reset();
+      setEnquiryMessage("");
+    } catch (error) {
+      setFormStatus(
+        error.message || "Something went wrong. Please try again."
+      );
     }
-
-    const message = `Hi, I'm interested in your ${selectedService} service. Please share more details.`;
-
-    window.open(
-      `https://wa.me/917873133497?text=${encodeURIComponent(message)}`,
-      "_blank",
-      "noopener,noreferrer"
-    );
   };
+
+  // WHATSAPP SERVICE ENQUIRY
+const handleServiceEnquiry = () => {
+  if (!selectedService) {
+    alert("Please select an interior service.");
+    return;
+  }
+
+  setEnquiryMessage(
+    `I'm interested in your ${selectedService} service. Please contact me with more details.`
+  );
+
+  document.getElementById("contact")?.scrollIntoView({
+    behavior: "smooth",
+  });
+};
+const handleProjectEnquiry = (projectTitle) => {
+  setEnquiryMessage(
+    `I'm interested in the ${projectTitle} project. Please contact me with more details.`
+  );
+
+  document.getElementById("contact")?.scrollIntoView({
+    behavior: "smooth",
+  });
+};
 
   return (
     <>
       {/* NAVBAR */}
       <header className="navbar">
         <a href="#home" className="navbar-logo" onClick={closeMenu}>
-          <img src={imagePath("birendra-logo.webp")} alt="Birendra Interior" />
+          <img
+            src={imagePath("birendra-logo.webp")}
+            alt="Birendra Interior"
+          />
         </a>
 
         <button
@@ -433,7 +627,10 @@ I would like to discuss my interior design requirements.`;
           loop
           playsInline
         >
-         <source src={imagePath("interior-bg.mp4")} type="video/mp4" />
+          <source
+            src={imagePath("interior-bg.mp4")}
+            type="video/mp4"
+          />
         </video>
 
         <div className="hero-overlay"></div>
@@ -467,11 +664,13 @@ I would like to discuss my interior design requirements.`;
       {/* ABOUT */}
       <section className="about-section section-padding" id="about">
         <div className="about-image reveal">
-        <img
-         src={imagePath("about-interior.webp")}
-         alt="Modern interior design"
-         loading="lazy"
-         />
+          <img
+            src={imagePath("about-interior.webp")}
+            alt="Modern interior design"
+            loading="lazy"
+            width="600"
+            height="400"
+          />
           <div className="about-image-caption">
             <span>DESIGN WITH PURPOSE</span>
           </div>
@@ -520,16 +719,14 @@ I would like to discuss my interior design requirements.`;
         </div>
 
         <div className="services-grid">
-          {services.map((service, index) => (
+          {displayedServices.map((service, index) => (
             <article
               className="service-card reveal"
-              key={service.title}
+              key={service._id || service.title}
               style={{ "--service-index": index }}
             >
               <div className="service-icon">{service.icon}</div>
-
               <h3>{service.title}</h3>
-
               <p>{service.description}</p>
             </article>
           ))}
@@ -550,16 +747,19 @@ I would like to discuss my interior design requirements.`;
             </p>
 
             <div className="service-enquiry-action">
-             <select
-             id="selected-service"
-             name="service"
-             value={selectedService}
-             onChange={(e) => setSelectedService(e.target.value)}
-             >
+              <select
+                id="selected-service"
+                name="service"
+                value={selectedService}
+                onChange={(e) => setSelectedService(e.target.value)}
+              >
                 <option value="">Choose Your Service</option>
 
-                {services.map((service) => (
-                  <option key={service.title} value={service.title}>
+                {displayedServices.map((service) => (
+                  <option
+                    key={service._id || service.title}
+                    value={service.title}
+                  >
                     {service.title}
                   </option>
                 ))}
@@ -580,41 +780,142 @@ I would like to discuss my interior design requirements.`;
       <section className="projects-section section-padding" id="projects">
         <div className="section-header reveal">
           <span className="section-label">SELECTED WORK</span>
+
           <h2 className="section-heading">
             Spaces We've
             <span> Transformed.</span>
           </h2>
+
           <p>
             Explore a selection of interior design ideas and spaces.
           </p>
         </div>
 
         <div className="projects-grid">
-          {projects.map((project, index) => (
-            <article
-              className={`project-card project-${index + 1} reveal`}
-              key={project.title}
-            >
-              <div className="project-image">
-                <img
-                  src={imagePath(project.image)}
-                  alt={project.title}
-                  loading="lazy"
-                />
-                <div className="project-overlay">
-                  <span>{project.category}</span>
-                  <h3>{project.title}</h3>
-                  <a href="#contact" aria-label={`Enquire about ${project.title}`}>
-                    <FiArrowUpRight />
-                  </a>
+          {displayedProjects.map((project, index) => {
+            const galleryImages = project.galleryImages || [];
+
+            const projectKey = String(
+              project.databaseId || normalizeTitle(project.title)
+            );
+
+            const totalImages = galleryImages.length;
+
+            const currentIndex = totalImages
+              ? (projectImageIndexes[projectKey] || 0) % totalImages
+              : 0;
+
+            const currentImage = galleryImages[currentIndex];
+
+            return (
+              <article
+                className={`project-card project-${index + 1} reveal`}
+                key={project.databaseId || project.title}
+                onMouseEnter={() =>
+                  setPausedProjectSliders((previous) => ({
+                    ...previous,
+                    [projectKey]: true,
+                  }))
+                }
+                onMouseLeave={() =>
+                  setPausedProjectSliders((previous) => ({
+                    ...previous,
+                    [projectKey]: false,
+                  }))
+                }
+                onFocus={() =>
+                  setPausedProjectSliders((previous) => ({
+                    ...previous,
+                    [projectKey]: true,
+                  }))
+                }
+                onBlur={(event) => {
+                  if (
+                    !event.currentTarget.contains(event.relatedTarget)
+                  ) {
+                    setPausedProjectSliders((previous) => ({
+                      ...previous,
+                      [projectKey]: false,
+                    }));
+                  }
+                }}
+              >
+                <div className="project-image">
+                  {currentImage && (
+                   <img
+                       key={currentImage.id || currentImage.url}
+                       src={currentImage.url}
+                       alt={`${project.title} - Image ${currentIndex + 1}`}
+                       loading="lazy"
+                       width="600"
+                       height="330"
+                   />
+                  )}
+
+                  {/* PREVIOUS BUTTON */}
+                  {totalImages > 1 && (
+                    <button
+                      type="button"
+                      className="project-slider-arrow project-slider-prev"
+                      aria-label={`Previous image for ${project.title}`}
+                      onClick={() =>
+                        changeProjectImage(
+                          projectKey,
+                          totalImages,
+                          -1
+                        )
+                      }
+                    >
+                      <FiChevronLeft />
+                    </button>
+                  )}
+
+                  {/* NEXT BUTTON */}
+                  {totalImages > 1 && (
+                    <button
+                      type="button"
+                      className="project-slider-arrow project-slider-next"
+                      aria-label={`Next image for ${project.title}`}
+                      onClick={() =>
+                        changeProjectImage(
+                          projectKey,
+                          totalImages,
+                          1
+                        )
+                      }
+                    >
+                      <FiChevronRight />
+                    </button>
+                  )}
+
+                  {/* IMAGE COUNTER */}
+                  {totalImages > 1 && (
+                    <div className="project-slider-counter">
+                      {currentIndex + 1} / {totalImages}
+                    </div>
+                  )}
+
+                  <div className="project-overlay">
+                    <span>{project.category}</span>
+                    <h3>{project.title}</h3>
+
+                   <a
+  href="#contact"
+  aria-label={`Enquire about ${project.title}`}
+  onClick={() => handleProjectEnquiry(project.title)}
+>
+  <FiArrowUpRight />
+</a>
+                  </div>
                 </div>
-              </div>
-            </article>
-          ))}
+              </article>
+            );
+          })}
         </div>
 
         <div className="projects-bottom reveal">
           <p>Have a space waiting for a transformation?</p>
+
           <a href="#contact" className="text-link">
             Start Your Project <FiArrowUpRight />
           </a>
@@ -625,10 +926,12 @@ I would like to discuss my interior design requirements.`;
       <section className="why-section section-padding" id="why-us">
         <div className="section-header reveal">
           <span className="section-label">THE BIRENDRA DIFFERENCE</span>
+
           <h2 className="section-heading">
             Why Choose
             <span> Birendra Interior?</span>
           </h2>
+
           <p>
             A thoughtful approach to design, planning and execution.
           </p>
@@ -653,9 +956,11 @@ I would like to discuss my interior design requirements.`;
       <section className="trust-section section-padding" id="trust">
         <div className="trust-heading reveal">
           <span className="section-label">BUILT ON TRUST</span>
+
           <h2 className="section-heading">
             Why Trust <span>Birendra Interior?</span>
           </h2>
+
           <p>
             Creating beautiful spaces through thoughtful design,
             quality craftsmanship and customer satisfaction.
@@ -704,10 +1009,12 @@ I would like to discuss my interior design requirements.`;
       <section className="process-section section-padding" id="process">
         <div className="process-heading reveal">
           <span className="section-label">HOW WE WORK</span>
+
           <h2 className="section-heading">
             From Vision
             <span> To Reality.</span>
           </h2>
+
           <p>
             Every beautiful space begins with an idea. Our simple process
             helps turn your vision into a thoughtfully designed space.
@@ -755,6 +1062,7 @@ I would like to discuss my interior design requirements.`;
               <div className="process-marker">
                 <span>{step.number}</span>
               </div>
+
               <div className="process-card">
                 <span className="process-small-label">
                   STEP {step.number}
@@ -779,9 +1087,11 @@ I would like to discuss my interior design requirements.`;
         <div className="faq-container">
           <div className="faq-heading">
             <span className="section-label">08 — COMMON QUESTIONS</span>
+
             <h2>
               Frequently Asked <span>Questions</span>
             </h2>
+
             <p>
               Everything you need to know before starting your
               interior design journey with us.
@@ -826,6 +1136,7 @@ I would like to discuss my interior design requirements.`;
                   <span>{item.question}</span>
                   <span className="faq-icon">+</span>
                 </summary>
+
                 <div className="faq-answer">
                   <p>{item.answer}</p>
                 </div>
@@ -838,11 +1149,15 @@ I would like to discuss my interior design requirements.`;
       {/* CONTACT */}
       <section className="contact-section section-padding" id="contact">
         <div className="contact-content reveal">
-          <span className="section-label">LET'S CREATE SOMETHING BEAUTIFUL</span>
+          <span className="section-label">
+            LET'S CREATE SOMETHING BEAUTIFUL
+          </span>
+
           <h2 className="section-heading">
             Let's Talk About
             <span> Your Dream Space.</span>
           </h2>
+
           <p>
             Tell us about your project. We'd love to understand your
             ideas and help you plan your space.
@@ -918,6 +1233,8 @@ I would like to discuss my interior design requirements.`;
               autoComplete="off"
               placeholder="Tell us about your project..."
               required
+              value={enquiryMessage}
+              onChange={(e) => setEnquiryMessage(e.target.value)}
             ></textarea>
           </div>
 
@@ -938,10 +1255,12 @@ I would like to discuss my interior design requirements.`;
         <div className="footer-main">
           <div className="footer-brand">
             <a href="#home">
-              <img src={imagePath("birendra-logo.webp")} 
-              alt="Birendra Interior"
+              <img
+                src={imagePath("birendra-logo.webp")}
+                alt="Birendra Interior"
               />
             </a>
+
             <p>
               Thoughtful interior design, beautiful spaces and
               quality craftsmanship for your home.
@@ -971,13 +1290,22 @@ I would like to discuss my interior design requirements.`;
               Instagram
             </a>
           </div>
+          <div className="footer-links">
+           <h4>Service Location</h4>
+          <p>Jajapur, Odisha</p>
+         </div>
         </div>
 
         <div className="footer-bottom">
           <p>
             © {new Date().getFullYear()} Birendra Interior. All rights reserved.
           </p>
-          <a href="#home" className="back-to-top" aria-label="Back to top">
+
+          <a
+            href="#home"
+            className="back-to-top"
+            aria-label="Back to top"
+          >
             <FiArrowUp />
           </a>
         </div>
@@ -993,6 +1321,15 @@ I would like to discuss my interior design requirements.`;
       >
         <FaWhatsapp />
       </a>
+      <a
+  href="https://www.instagram.com/birendrainterior2025/"
+  className="instagram-float"
+  target="_blank"
+  rel="noreferrer"
+  aria-label="Follow us on Instagram"
+>
+  <FaInstagram />
+</a>
     </>
   );
 }

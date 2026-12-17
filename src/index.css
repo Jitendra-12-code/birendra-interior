@@ -66,3 +66,30 @@ button {
     scroll-padding-top: 85px;
   }
 }
+
+/* ADMIN LOGIN BIRENDRA INTERIOR ANIMATION*/
+@keyframes brandBounce {
+    0%, 100% {
+        transform: translateY(0);
+    }
+    50% {
+        transform: translateY(-5px);
+    }
+}
+
+@keyframes loginLight {
+    0%, 100% {
+        text-shadow: 0 0 2px rgba(212, 175, 55, 0.2);
+    }
+    50% {
+        text-shadow: 0 0 12px rgba(212, 175, 55, 0.9);
+    }
+}
+input:focus {
+    border-color: #d4af37 !important;
+    box-shadow: 0 0 5px #d4af37, 0 0 15px rgba(212, 175, 55, 0.5) !important;
+}
+
+input {
+    transition: all 0.3s ease;
+}

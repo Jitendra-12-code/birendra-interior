@@ -22,3 +22,10 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+backend/.env
+
+# Backend environment and dependencies
+backend/node_modules/
+backend/.env.*
+!backend/.env.example
