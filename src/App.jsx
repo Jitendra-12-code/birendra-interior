@@ -33,7 +33,7 @@ import {
 import { FaWhatsapp, FaInstagram } from "react-icons/fa";
 import "./App.css";
 
-const API_URL = "http://localhost:5000/api";
+const API_URL = "https://birendra-interior.onrender.com/api";
 
 const serviceIconMap = {
   home: <FiHome />,

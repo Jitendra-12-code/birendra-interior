@@ -39,7 +39,7 @@ function AdminLogin() {
 
         try {
             const response = await fetch(
-                "http://localhost:5000/api/admin/login",
+                "https://birendra-interior.onrender.com/api/admin/login",
                 {
                     method: "POST",
                     headers: {
@@ -74,7 +74,7 @@ function AdminLogin() {
 
         try {
             const response = await fetch(
-                "http://localhost:5000/api/admin/forgot-password",
+                "https://birendra-interior.onrender.com/api/admin/forgot-password",
                 {
                     method: "POST",
                     headers: {
@@ -124,7 +124,7 @@ function AdminLogin() {
 
         try {
             const response = await fetch(
-                "http://localhost:5000/api/admin/reset-password",
+                "https://birendra-interior.onrender.com/api/admin/reset-password",
                 {
                     method: "POST",
                     headers: {

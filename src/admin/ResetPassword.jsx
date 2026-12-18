@@ -40,7 +40,7 @@ function ResetPassword() {
 
         try {
             const response = await fetch(
-                "http://localhost:5000/api/admin/reset-password",
+                "https://birendra-interior.onrender.com/api/admin/reset-password",
                 {
                     method: "POST",
                     headers: {

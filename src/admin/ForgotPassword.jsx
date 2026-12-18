@@ -19,7 +19,7 @@ function ForgotPassword() {
 
         try {
             const response = await fetch(
-                "http://localhost:5000/api/admin/forgot-password",
+                "https://birendra-interior.onrender.com/api/admin/forgot-password",
                 {
                     method: "POST",
                     headers: {

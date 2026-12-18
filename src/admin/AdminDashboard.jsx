@@ -98,7 +98,7 @@ const fetchEnquiries = async () => {
         setFetchError("");
 
         const response = await fetch(
-            "http://localhost:5000/api/enquiries",
+            "https://birendra-interior.onrender.com/api/enquiries",
             {
                 headers: {
                     Authorization: `Bearer ${token}`,
@@ -131,7 +131,7 @@ const updateEnquiryStatus = async (id, status) => {
         const token = sessionStorage.getItem("adminToken");
 
         const response = await fetch(
-            `http://localhost:5000/api/enquiries/${id}/status`,
+            `https://birendra-interior.onrender.com/api/enquiries/${id}/status`,
             {
                 method: "PUT",
                 headers: {
@@ -167,7 +167,7 @@ const deleteEnquiry = async (id) => {
         const token = sessionStorage.getItem("adminToken");
 
         const response = await fetch(
-            `http://localhost:5000/api/enquiries/${id}`,
+            `https://birendra-interior.onrender.com/api/enquiries/${id}`,
             {
                 method: "DELETE",
                 headers: {
@@ -201,7 +201,7 @@ useEffect(() => {
     const fetchServices = async () => {
         try {
             const response = await fetch(
-                "http://localhost:5000/api/services"
+                "https://birendra-interior.onrender.com/api/services"
             );
 
             if (!response.ok) {
@@ -220,7 +220,7 @@ useEffect(() => {
     const fetchProjects = async () => {
         try {
             const response = await fetch(
-                "http://localhost:5000/api/projects"
+                "https://birendra-interior.onrender.com/api/projects"
             );
 
             if (!response.ok) {
@@ -299,7 +299,7 @@ useEffect(() => {
 
         try {
             const response = await fetch(
-                "http://localhost:5000/api/services",
+                "https://birendra-interior.onrender.com/api/services",
                 {
                     method: "POST",
                     headers: {
@@ -363,7 +363,7 @@ const handleUpdateService = async (e) => {
 
     try {
         const response = await fetch(
-            `http://localhost:5000/api/services/${editingServiceId}`,
+            `https://birendra-interior.onrender.com/api/services/${editingServiceId}`,
             {
                 method: "PUT",
                 headers: {
@@ -420,7 +420,7 @@ const handleDeleteService = async (serviceId) => {
 
     try {
         const response = await fetch(
-            `http://localhost:5000/api/services/${serviceId}`,
+            `https://birendra-interior.onrender.com/api/services/${serviceId}`,
             {
                 method: "DELETE",
                 headers: {
@@ -488,7 +488,7 @@ const handleDeleteService = async (serviceId) => {
             });
 
             const response = await fetch(
-                "http://localhost:5000/api/projects",
+                "https://birendra-interior.onrender.com/api/projects",
                 {
                     method: "POST",
                     headers: {
@@ -590,11 +590,11 @@ const handleDeleteService = async (serviceId) => {
                     )
                 );
 
-                url = "http://localhost:5000/api/projects";
+                url = "https://birendra-interior.onrender.com/api/projects";
                 method = "POST";
             } else {
 
-                url = `http://localhost:5000/api/projects/${selectedExistingProject}/images`;
+                url = `https://birendra-interior.onrender.com/api/projects/${selectedExistingProject}/images`;
                 method = "POST";
             }
 
@@ -709,7 +709,7 @@ const handleDeleteService = async (serviceId) => {
             });
 
             const response = await fetch(
-                `http://localhost:5000/api/projects/${projectId}/images`,
+                `https://birendra-interior.onrender.com/api/projects/${projectId}/images`,
                 {
                     method: "POST",
                     headers: {
@@ -774,7 +774,7 @@ const handleDeleteService = async (serviceId) => {
 
         try {
             const response = await fetch(
-                `http://localhost:5000/api/projects/${projectId}/images/${imageId}`,
+                `https://birendra-interior.onrender.com/api/projects/${projectId}/images/${imageId}`,
                 {
                     method: "DELETE",
                     headers: {
@@ -811,7 +811,7 @@ const handleDeleteService = async (serviceId) => {
 
         try {
             const response = await fetch(
-                `http://localhost:5000/api/projects/${projectId}`,
+                `https://birendra-interior.onrender.com/api/projects/${projectId}`,
                 {
                     method: "DELETE",
                     headers: {
@@ -861,7 +861,7 @@ const handleUpdateProject = async (projectId) => {
 
     try {
         const response = await fetch(
-            `http://localhost:5000/api/projects/${projectId}`,
+            `https://birendra-interior.onrender.com/api/projects/${projectId}`,
             {
                 method: "PUT",
                 headers: {
