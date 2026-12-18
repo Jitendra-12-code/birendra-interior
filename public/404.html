@@ -1,0 +1,21 @@
+
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="UTF-8" />
+    <title>Birendra Interior</title>
+    <script>
+      const segmentCount = 1;
+      const locationPath = window.location.pathname;
+      const base = "/birendra-interior/";
+
+      sessionStorage.redirect =
+        locationPath.replace(base, "/") +
+        window.location.search +
+        window.location.hash;
+
+      window.location.replace(base);
+    </script>
+  </head>
+  <body></body>
+</html>

@@ -1,3 +1,4 @@
+
 <!doctype html>
 <html lang="en">
   <head>
@@ -25,6 +26,20 @@
 
   <body>
     <div id="root"></div>
+
+    <script>
+      const redirect = sessionStorage.getItem("redirect");
+
+      if (redirect) {
+        sessionStorage.removeItem("redirect");
+        window.history.replaceState(
+          null,
+          "",
+          "/birendra-interior" + redirect
+        );
+      }
+    </script>
+
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>
